@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Accounting" targetNamespace="https://github.com/muhamadivan1/faktur-akuntansi" exporter="accounting-docs-generator" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_Invoice">
+    <bpmn:participant id="Pool_Invoice" name="Faktur sampai Tutup Buku (To-Be)" processRef="Process_Invoice" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Invoice" name="Faktur, Penagihan, dan Tutup Buku" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="lane_staff" name="Staf Keuangan">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_collect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_fix</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_mgr" name="Manajer Keuangan">
+        <bpmn:flowNodeRef>t_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_ready</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_sys" name="Sistem Akuntansi">
+        <bpmn:flowNodeRef>s_post</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_due</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>s_remind</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>s_journal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>s_close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_cust" name="Pelanggan">
+        <bpmn:flowNodeRef>t_pay</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Pekerjaan siap ditagih">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_invoice" name="Susun dan terbitkan faktur">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_post" name="Beri nomor, jurnal piutang dan pendapatan">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_pay" name="Bayar lewat transfer">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_due" name="Dibayar sebelum jatuh tempo?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="s_remind" name="Kirim pengingat jatuh tempo">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_collect" name="Tagih pelanggan">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_record" name="Catat pembayaran">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_journal" name="Bagi ke faktur, jurnal kas dan piutang">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_check" name="Periksa daftar akhir bulan">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_ready" name="Semua beres?">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_fix" name="Selesaikan draf dan pengajuan">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_close" name="Kunci bulan, sajikan laporan">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Buku ditutup">
+      <bpmn:incoming>f15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="t_invoice" />
+    <bpmn:sequenceFlow id="f2" sourceRef="t_invoice" targetRef="s_post" />
+    <bpmn:sequenceFlow id="f3" sourceRef="s_post" targetRef="g_due" />
+    <bpmn:sequenceFlow id="f4" sourceRef="t_pay" targetRef="t_record" />
+    <bpmn:sequenceFlow id="f5" name="Ya" sourceRef="g_due" targetRef="t_record" />
+    <bpmn:sequenceFlow id="f6" name="Tidak" sourceRef="g_due" targetRef="s_remind" />
+    <bpmn:sequenceFlow id="f7" sourceRef="s_remind" targetRef="t_collect" />
+    <bpmn:sequenceFlow id="f8" sourceRef="t_collect" targetRef="t_pay" />
+    <bpmn:sequenceFlow id="f9" sourceRef="t_record" targetRef="s_journal" />
+    <bpmn:sequenceFlow id="f10" sourceRef="s_journal" targetRef="t_check" />
+    <bpmn:sequenceFlow id="f11" sourceRef="t_check" targetRef="g_ready" />
+    <bpmn:sequenceFlow id="f12" name="Ya" sourceRef="g_ready" targetRef="s_close" />
+    <bpmn:sequenceFlow id="f13" name="Tidak" sourceRef="g_ready" targetRef="t_fix" />
+    <bpmn:sequenceFlow id="f14" sourceRef="t_fix" targetRef="t_check" />
+    <bpmn:sequenceFlow id="f15" sourceRef="s_close" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Invoice">
+      <bpmndi:BPMNShape id="Pool_Invoice_di" bpmnElement="Pool_Invoice" isHorizontal="true"><dc:Bounds x="30" y="60" width="1500" height="640" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_staff_di" bpmnElement="lane_staff" isHorizontal="true"><dc:Bounds x="60" y="60" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_mgr_di" bpmnElement="lane_mgr" isHorizontal="true"><dc:Bounds x="60" y="220" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sys_di" bpmnElement="lane_sys" isHorizontal="true"><dc:Bounds x="60" y="380" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_cust_di" bpmnElement="lane_cust" isHorizontal="true"><dc:Bounds x="60" y="540" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="122" y="122" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_invoice_di" bpmnElement="t_invoice"><dc:Bounds x="215" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_post_di" bpmnElement="s_post"><dc:Bounds x="215" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_pay_di" bpmnElement="t_pay"><dc:Bounds x="685" y="580" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_due_di" bpmnElement="g_due" isMarkerVisible="true"><dc:Bounds x="405" y="435" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_remind_di" bpmnElement="s_remind"><dc:Bounds x="535" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_collect_di" bpmnElement="t_collect"><dc:Bounds x="535" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_record_di" bpmnElement="t_record"><dc:Bounds x="815" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_journal_di" bpmnElement="s_journal"><dc:Bounds x="815" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_check_di" bpmnElement="t_check"><dc:Bounds x="975" y="260" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_ready_di" bpmnElement="g_ready" isMarkerVisible="true"><dc:Bounds x="1145" y="275" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_fix_di" bpmnElement="t_fix"><dc:Bounds x="1115" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_close_di" bpmnElement="s_close"><dc:Bounds x="1265" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1432" y="442" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="158" y="140" /><di:waypoint x="215" y="140" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="270" y="180" /><di:waypoint x="270" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="325" y="460" /><di:waypoint x="405" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="795" y="620" /><di:waypoint x="805" y="620" /><di:waypoint x="805" y="155" /><di:waypoint x="815" y="155" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="430" y="435" /><di:waypoint x="430" y="76" /><di:waypoint x="870" y="76" /><di:waypoint x="870" y="100" /><bpmndi:BPMNLabel><dc:Bounds x="440" y="330.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="455" y="460" /><di:waypoint x="535" y="460" /><bpmndi:BPMNLabel><dc:Bounds x="468" y="440.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="590" y="420" /><di:waypoint x="590" y="180" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="645" y="140" /><di:waypoint x="740" y="140" /><di:waypoint x="740" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="870" y="180" /><di:waypoint x="870" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="925" y="460" /><di:waypoint x="1030" y="460" /><di:waypoint x="1030" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1085" y="300" /><di:waypoint x="1145" y="300" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1195" y="300" /><di:waypoint x="1320" y="300" /><di:waypoint x="1320" y="420" /><bpmndi:BPMNLabel><dc:Bounds x="1215" y="282.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1170" y="275" /><di:waypoint x="1170" y="180" /><bpmndi:BPMNLabel><dc:Bounds x="1178" y="238" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="1115" y="140" /><di:waypoint x="1030" y="140" /><di:waypoint x="1030" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15"><di:waypoint x="1375" y="460" /><di:waypoint x="1432" y="460" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

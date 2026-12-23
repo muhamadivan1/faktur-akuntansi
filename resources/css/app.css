@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@source '../js/**/*.vue';
+@source '../views/**/*.blade.php';
+
+/* Token desain aplikasi. Ubah warna merek di sini. */
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-500: #14b8a6;
+    --color-brand-600: #0f766e;
+    --color-brand-700: #115e59;
+    --color-brand-900: #134e4a;
+    --color-ink: #10231f;
+}
+
+@layer base {
+    /* Rata kiri default di layer base supaya kelas text-right pada <th> tetap menang */
+    .table-base th {
+        text-align: left;
+    }
+    body {
+        @apply bg-slate-50 text-slate-800;
+    }
+    h1,
+    h2,
+    h3 {
+        @apply text-ink;
+    }
+}
+
+@utility input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none disabled:bg-slate-50;
+}
+@utility btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+}
+@utility btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+}
+@utility table-base {
+    /* relative: teks sr-only di dalam tabel ikut ter-scroll, tidak melebarkan halaman di ponsel */
+    @apply relative min-w-full divide-y divide-slate-100 text-sm;
+    & th {
+        @apply px-4 py-2.5 text-xs font-medium text-slate-500;
+    }
+    & td {
+        @apply px-4 py-3 align-top;
+    }
+    /* Tepi tabel sejajar dengan judul kartu */
+    & :is(th, td):first-child {
+        @apply pl-5;
+    }
+    & :is(th, td):last-child {
+        @apply pr-5;
+    }
+}
+
+/* Halaman cetak faktur dan laporan: kertas A4 dengan margin wajar */
+@page {
+    size: A4;
+    margin: 14mm;
+}
